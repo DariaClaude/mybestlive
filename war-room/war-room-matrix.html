@@ -713,6 +713,16 @@ function renderSocial(w) {
 // Применяется только к неделям, для которых заведён разрез по клиентам.
 // Остальные периоды рендерятся как раньше.
 var CLIENTS = {
+  // 23–29 ноября: вкладки Авито в таблице ещё нет. Каналы за 23.11–29.11 от Дарьи (30.11.2026).
+  // chPlan, chBudget: таблица планов 1mVO_UnFz…, вкладка 23.11-29.11. Директ пришёл одной суммой,
+  // поэтому он целиком у Даниила, план = ОПИ 53 + ДРС 79, бюджет 18 497 + 27 571.
+  "23–29 ноября": [
+    { name:"Диана", scope:"ДРС — Авито, ВК, Юла (оперблок)", chPlan:{social:9,yula:6}, chBudget:{social:5535,yula:2712}, plan:null, adapted:null,
+      tools:{ avito:{pending:true}, direct:null, social:{leads:6,spend:4964}, yula:{leads:3,spend:1798} },
+      projects:[] },
+    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла", chPlan:{social:21,yula:11,direct:132}, chBudget:{social:12915,yula:4972,direct:46068}, plan:null, adapted:null,
+      tools:{ avito:{pending:true}, direct:{leads:196,spend:51210}, social:{leads:14,spend:8057}, yula:{leads:7,spend:4196} },
+      projects:[] } ],
   "16–22 ноября": [
     { name:"Диана", scope:"ДРС — Авито, ВК, Юла (оперблок)", chBudget:{social:19680,yula:4520}, plan:3200, adapted:34, convCollecting:true,
       tools:{ avito:{leads:3329,spend:263229}, direct:null, social:{leads:29,spend:18009,ad:0}, yula:{leads:5,spend:1578,ad:0} },
@@ -1422,7 +1432,9 @@ function renderCliKPI(cw, pcw, w, pw) {
   var pendNote = avPartial ? pendNames.map(esc).join(', ') + ' не внесён' : '';
   var h='<div class="kpi-bar">';
   h+='<div class="kpi-card"><div class="kpi-label">Лиды</div><div class="kpi-value kpi-accent">'+fmt(t.leads)+'</div>'+
-     '<div class="kpi-sub">'+(t.plan ? 'план '+fmt(t.plan)+'<div style="margin-top:4px"><span class="pill '+(t.leads>=t.plan?'pill-ok':'pill-no')+'" style="font-size:12px;padding:2px 8px;white-space:nowrap;display:inline-block">'+(t.leads>=t.plan?'✓ план выполнен':'план не выполнен')+' · '+Math.round(t.leads/t.plan*100)+'%</span></div>'
+     // Авито не внесён ни по кому, но у каналов есть план: план и факт пока только по ВК, Юле и Директу.
+     '<div class="kpi-sub">'+(t.plan ? (avNone?'ВК, Юла, Директ: ':'')+'план '+fmt(t.plan)+'<div style="margin-top:4px"><span class="pill '+(t.leads>=t.plan?'pill-ok':'pill-no')+'" style="font-size:12px;padding:2px 8px;white-space:nowrap;display:inline-block">'+(t.leads>=t.plan?'✓ план выполнен':'план не выполнен')+' · '+Math.round(t.leads/t.plan*100)+'%</span></div>'+
+          (avNone?'<div style="color:#F59E0B;margin-top:4px">Авито не внесён в таблицу</div>':'')
         : '<span style="color:#F59E0B">Авито не внесён в таблицу</span>')+'</div>'+
      (partial ? waitNote : chPend ? chNote : delta(t.leads, pt&&pt.leads, {goodUp:true, mode:'series'}))+'</div>';
   // План расхода недели по клиентам (Дарья 18.11.2026: «сколько по Диане потратить планировали, сколько по Дане
@@ -1432,11 +1444,13 @@ function renderCliKPI(cw, pcw, w, pw) {
   var CHB = [['social','ВК'],['yula','Юла'],['direct','Директ']];
   var chOk = function(c,k){ var v=c.tools[k]; return c.chBudget && c.chBudget[k]!=null && v && !v.pending; };
   var hasChB = cw.some(function(c){ return CHB.some(function(x){ return chOk(c,x[0]); }); });
+  // Авито недели ещё нет ни по кому, а план бюджета каналов есть (23–29.11): табличка только по ВК, Юле и Директу.
+  var chOnlyB = avNone && hasChB;
   var bRows = cw.map(function(c){ var r={n:c.name, pl:0, sp:0, any:false};
     (c.projects||[]).forEach(function(p){ if(p.wb!=null){ r.any=true; r.pl+=p.wb; r.sp+=(p.spend||0); } });
-    CHB.forEach(function(x){ if(chOk(c,x[0])){ r.pl+=c.chBudget[x[0]]; r.sp+=(c.tools[x[0]].spend||0); } });
+    CHB.forEach(function(x){ if(chOk(c,x[0])){ if(chOnlyB) r.any=true; r.pl+=c.chBudget[x[0]]; r.sp+=(c.tools[x[0]].spend||0); } });
     return r; });
-  var showWb = !avNone && !avPartial && bRows.some(function(r){ return r.any; });
+  var showWb = !avPartial && (chOnlyB || (!avNone && bRows.some(function(r){ return r.any; })));
   var wbTable = '';
   if (showWb) {
     var bRow = function(n, pl, sp, tot){ var pct = pl ? Math.round(sp/pl*100) : null;
@@ -1447,14 +1461,14 @@ function renderCliKPI(cw, pcw, w, pw) {
     var bHead = '<table style="border-collapse:collapse;font-size:13px;color:#475569;margin-bottom:6px">'+
       '<tr style="font-size:11px;color:#94A3B8"><td></td><td style="text-align:right;padding:0 6px">план</td><td style="text-align:right;padding:0 6px">потрачено</td><td></td></tr>';
     var tPl=0, tSp=0;
-    wbTable = '<div style="font-size:11px;color:#94A3B8;margin:2px 0 2px">'+(hasChB?'План недели и расход, ₽':'Авито: план недели и расход, ₽')+'</div>'+bHead;
+    wbTable = '<div style="font-size:11px;color:#94A3B8;margin:2px 0 2px">'+(chOnlyB?'ВК, Юла, Директ: план недели и расход, ₽':hasChB?'План недели и расход, ₽':'Авито: план недели и расход, ₽')+'</div>'+bHead;
     bRows.forEach(function(r){ if(!r.any) return; tPl+=r.pl; tSp+=r.sp; wbTable+=bRow(esc(r.n), r.pl, r.sp, false); });
     wbTable += bRow('Итого', tPl, tSp, true);
     if (hasChB) {
       // Те же суммы в разрезе каналов: видно, какой канал перерасходует план.
       var aPl=0, aSp=0;
       cw.forEach(function(c){ (c.projects||[]).forEach(function(p){ if(p.wb!=null){ aPl+=p.wb; aSp+=(p.spend||0); } }); });
-      wbTable += '<tr><td colspan="4" style="font-size:11px;color:#94A3B8;padding:8px 0 0">по каналам</td></tr>'+bRow('Авито', aPl, aSp, false);
+      wbTable += '<tr><td colspan="4" style="font-size:11px;color:#94A3B8;padding:8px 0 0">по каналам</td></tr>'+(chOnlyB?'':bRow('Авито', aPl, aSp, false));
       CHB.forEach(function(x){ var pl=0, sp=0, any=false;
         cw.forEach(function(c){ if(chOk(c,x[0])){ any=true; pl+=c.chBudget[x[0]]; sp+=(c.tools[x[0]].spend||0); } });
         if (any) wbTable += bRow(x[1], pl, sp, false); });
@@ -1462,7 +1476,7 @@ function renderCliKPI(cw, pcw, w, pw) {
     wbTable += '</table>';
   }
   h+='<div class="kpi-card"><div class="kpi-label">Бюджет</div><div class="kpi-value">'+fmt(t.spend)+' ₽</div>'+
-     '<div class="kpi-sub" style="line-height:1.7">'+wbTable+(showWb?'':'Авито '+(avNone?'<b style="color:#F59E0B">не внесено</b>':'<b style="color:#475569">'+fmt(bAv.spend)+' ₽</b>'+(avPartial?' <span style="color:#F59E0B">'+pendNote+'</span>':''))+'<br>')+
+     '<div class="kpi-sub" style="line-height:1.7">'+wbTable+((showWb && !chOnlyB)?'':'Авито '+(avNone?'<b style="color:#F59E0B">не внесено</b>':'<b style="color:#475569">'+fmt(bAv.spend)+' ₽</b>'+(avPartial?' <span style="color:#F59E0B">'+pendNote+'</span>':''))+'<br>')+
      ((showWb && hasChB) ? '' : 'ВК '+chSpend(bVk)+' · Юла '+chSpend(bYu)+
      (bDi.any ? ' · Директ '+(bDi.spend?'<b style="color:#475569">'+fmt(bDi.spend)+' ₽</b>':'<span style="color:#F59E0B">расход не внесён</span>') : (bDi.pending ? ' · Директ '+chSpend(bDi) : '')))+'</div>'+
      (partial ? waitNote : chPend ? chNote : delta(t.spend, pt&&pt.spend, {goodUp:false, mode:'pctOnly'}))+'</div>';
@@ -1546,7 +1560,9 @@ function cliChPlan(c, k) {
   var key = CP_KEY[k]; if (!key || !c || !c.projects) return null;
   var s = 0, any = false;
   c.projects.forEach(function(p){ if (p.cp && p.cp[key] != null) { s += p.cp[key]; any = true; } });
-  return any ? s : null;
+  if (any) return s;
+  // Пока Авито недели не внесён, проектов нет: план канала задан на клиента целиком (c.chPlan, 30.11.2026).
+  return (c.chPlan && c.chPlan[k] != null) ? c.chPlan[k] : null;
 }
 function chPlanNote(fact, plan) {
   if (!plan) return '';
