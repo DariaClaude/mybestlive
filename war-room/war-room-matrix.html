@@ -1250,10 +1250,13 @@ var NEW_TOOLS = [ {k:"avito",n:"Авито"}, {k:"direct",n:"Я.Директ"}, 
 // проекты по имени, вышедшие. Сравнений с прошлым периодом нет — это итог.
 // CPL считается расход ÷ лиды (ручной cplManual недели в сумму не переносится).
 var SUMMARIES = [
-  { key: "sum-oct", label: "01.10–31.10 · итого",
-    title: "Сводно за 1 – 31 октября",
-    note: "Авито — вкладка «Факт октябрь» таблицы, по Ленте КРД, Ленте СПБ, Верному и Рэми — сумма недель 05.10–01.11; вышедшие Даниила — сумма недель 28.09–01.11 по табелям Дани; ВК, Юла и Директ — сумма недель 28.09–01.11",
-    weeks: ["Октябрь · факт"] }
+  // Ноябрь (Дарья 01.12.2026: «вместо вкладки за окт итого — вкладку ноябрь итого»). Месячной вкладки за ноябрь
+  // в таблице Авито нет, поэтому итог = сумма недель 02.11–29.11. Октябрьская сводка снята, её данные
+  // («Октябрь · факт» в CLIENTS) оставлены.
+  { key: "sum-nov", label: "02.11–29.11 · итого",
+    title: "Сводно за 2 – 29 ноября",
+    note: "Авито: сумма недель 02.11–22.11, вкладки 23.11-29.11 в таблице Авито ещё нет. ВК, Юла и Директ: отчёт доп. каналов, все четыре недели. Вышедшие: сумма недель.",
+    weeks: ["2–8 ноября", "9–15 ноября", "16–22 ноября", "23–29 ноября"] }
 ];
 
 function sumClients(labels) {
@@ -1262,12 +1265,18 @@ function sumClients(labels) {
     var cw = CLIENTS[lb]; if (!cw) return;
     cw.forEach(function(c){
       var a = byName[c.name];
-      if (!a) { a = byName[c.name] = { name:c.name, scope:c.scope, plan:0, adapted:null, tools:{}, _pr:{}, _prOrder:[] }; order.push(c.name); }
+      if (!a) { a = byName[c.name] = { name:c.name, scope:c.scope, plan:0, adapted:null, tools:{}, _pr:{}, _prOrder:[], isSum:true }; order.push(c.name); }
       a.scope = c.scope;
       // Пояснение «вне проектов» имеет смысл только для сводки из одного периода (месячная вкладка).
       a.outNote = labels.length === 1 ? c.outNote : null;
       a.plan += (c.plan || 0);
       if (c.adapted != null) a.adapted = (a.adapted || 0) + c.adapted;
+      // План лидов и плановый бюджет ВК, Юлы, Директа: сумма недель (с ноября 2026 они есть у каждой недели).
+      ['social','yula','direct'].forEach(function(k){
+        var cp = cliChPlan(c, k);
+        if (cp != null) { a.chPlan = a.chPlan || {}; a.chPlan[k] = (a.chPlan[k] || 0) + cp; }
+        if (c.chBudget && c.chBudget[k] != null) { a.chBudget = a.chBudget || {}; a.chBudget[k] = (a.chBudget[k] || 0) + c.chBudget[k]; }
+      });
       NEW_TOOLS.forEach(function(t){
         var v = c.tools[t.k];
         if (v === null || v === undefined) { if (!(t.k in a.tools)) a.tools[t.k] = null; return; }
@@ -1280,6 +1289,7 @@ function sumClients(labels) {
         var q = a._pr[pr.n];
         if (!q) { q = a._pr[pr.n] = { n:pr.n, plan:0, fact:0, spend:0, ad:null }; a._prOrder.push(pr.n); }
         q.plan += (pr.plan || 0); q.fact += (pr.fact || 0); q.spend += (pr.spend || 0);
+        if (pr.wb != null) q.wb = (q.wb || 0) + pr.wb;
         if (pr.ad != null) { q.ad = (q.ad || 0) + pr.ad; q.fa = (q.fa || 0) + (pr.fact || 0); q.sa = (q.sa || 0) + (pr.spend || 0); }
       });
     });
@@ -1297,22 +1307,22 @@ function renderSummaryWeeks(sm, cw) {
   var h='<div class="card" style="margin-bottom:16px"><div class="card-title"><span class="dot dot-blue"></span>По неделям</div>'+
         '<table class="pt"><thead><tr><th>Неделя</th>';
   cw.forEach(function(c){ h+='<th>'+esc(c.name)+'</th>'; });
-  h+='<th>Итого лидов</th><th>Авито</th><th>ВК</th><th>Юла</th><th>Бюджет</th><th>CPL</th></tr></thead><tbody>';
+  h+='<th>Итого лидов</th><th>Авито</th><th>Я.Директ</th><th>ВК</th><th>Юла</th><th>Бюджет</th><th>CPL</th></tr></thead><tbody>';
   sm.weeks.forEach(function(lb){
     var w = CLIENTS[lb]; if (!w) return;
-    var t = cliWeekTotals(w), av = cliToolTotal(w,'avito'), vk = cliToolTotal(w,'social'), yu = cliToolTotal(w,'yula');
+    var t = cliWeekTotals(w), av = cliToolTotal(w,'avito'), di = cliToolTotal(w,'direct'), vk = cliToolTotal(w,'social'), yu = cliToolTotal(w,'yula');
     h+='<tr><td>'+esc(lb)+'</td>';
     cw.forEach(function(c){
       var m = null; w.forEach(function(x){ if (x.name===c.name) m = x; });
       h+='<td>'+(m ? fmt(cliTotals(m).leads) : '\u2014')+'</td>';
     });
-    h+='<td><b>'+fmt(t.leads)+'</b></td><td>'+fmt(av.leads)+'</td><td>'+fmt(vk.leads)+'</td><td>'+fmt(yu.leads)+'</td>'+
+    h+='<td><b>'+fmt(t.leads)+'</b></td><td>'+((av.pending && !av.any)?'<span style="color:#F59E0B">не внесён</span>':fmt(av.leads))+'</td><td>'+fmt(di.leads)+'</td><td>'+fmt(vk.leads)+'</td><td>'+fmt(yu.leads)+'</td>'+
        '<td>'+fmt(t.spend)+' ₽</td><td>'+fmt(t.cpl)+' ₽</td></tr>';
   });
-  var tt = cliWeekTotals(cw), tav = cliToolTotal(cw,'avito'), tvk = cliToolTotal(cw,'social'), tyu = cliToolTotal(cw,'yula');
+  var tt = cliWeekTotals(cw), tav = cliToolTotal(cw,'avito'), tdi = cliToolTotal(cw,'direct'), tvk = cliToolTotal(cw,'social'), tyu = cliToolTotal(cw,'yula');
   h+='<tr class="sum"><td>Итого</td>';
   cw.forEach(function(c){ h+='<td>'+fmt(cliTotals(c).leads)+'</td>'; });
-  h+='<td>'+fmt(tt.leads)+'</td><td>'+fmt(tav.leads)+'</td><td>'+fmt(tvk.leads)+'</td><td>'+fmt(tyu.leads)+'</td>'+
+  h+='<td>'+fmt(tt.leads)+'</td><td>'+fmt(tav.leads)+'</td><td>'+fmt(tdi.leads)+'</td><td>'+fmt(tvk.leads)+'</td><td>'+fmt(tyu.leads)+'</td>'+
      '<td>'+fmt(tt.spend)+' ₽</td><td>'+fmt(tt.cpl)+' ₽</td></tr>';
   return h+'</tbody></table></div>';
 }
@@ -1464,7 +1474,8 @@ function renderCliKPI(cw, pcw, w, pw) {
     var bHead = '<table style="border-collapse:collapse;font-size:13px;color:#475569;margin-bottom:6px">'+
       '<tr style="font-size:11px;color:#94A3B8"><td></td><td style="text-align:right;padding:0 6px">план</td><td style="text-align:right;padding:0 6px">потрачено</td><td></td></tr>';
     var tPl=0, tSp=0;
-    wbTable = '<div style="font-size:11px;color:#94A3B8;margin:2px 0 2px">'+(chOnlyB?'ВК, Юла, Директ: план недели и расход, ₽':hasChB?'План недели и расход, ₽':'Авито: план недели и расход, ₽')+'</div>'+bHead;
+    var per = (cw[0] && cw[0].isSum) ? 'план за период' : 'план недели';
+    wbTable = '<div style="font-size:11px;color:#94A3B8;margin:2px 0 2px">'+(chOnlyB?'ВК, Юла, Директ: '+per+' и расход, ₽':hasChB?(per.charAt(0).toUpperCase()+per.slice(1))+' и расход, ₽':'Авито: '+per+' и расход, ₽')+'</div>'+bHead;
     bRows.forEach(function(r){ if(!r.any) return; tPl+=r.pl; tSp+=r.sp; wbTable+=bRow(esc(r.n), r.pl, r.sp, false); });
     wbTable += bRow('Итого', tPl, tSp, true);
     if (hasChB) {
@@ -1669,9 +1680,9 @@ function renderCliDetails(cw, pcw) {
     var hasCp = c.projects.some(function(p){ return p.cp; }), hasDi = c.projects.some(function(p){ return p.cp && p.cp.di != null; });
     var cpCell = function(cp){ return '<td style="white-space:nowrap">'+fmt(cp.vk||0)+' / '+fmt(cp.yu||0)+(hasDi?' / '+fmt(cp.di||0):'')+'</td>'; };
     h+='<div class="card"><div class="card-title"><span class="dot dot-'+(c.name==='Даниил'?'blue':'orange')+'"></span>'+esc(c.name)+' — детализация'+
-       '<span class="fmt-badge" style="background:#E2E8F0;color:#64748B">'+esc(c.scope.split(' — ')[0])+' · проекты Авито'+(hasWb?' · бюджет недели по таблице Авито':'')+'</span></div>'+
+       '<span class="fmt-badge" style="background:#E2E8F0;color:#64748B">'+esc(c.scope.split(' — ')[0])+' · проекты Авито'+(hasWb?(c.isSum?' · бюджет: сумма недель по таблице Авито':' · бюджет недели по таблице Авито'):'')+'</span></div>'+
        '<table class="pt'+(hasWb?' pt-wb':'')+'"><thead><tr><th>Проект</th><th>План</th><th>Факт</th><th>%</th><th>CPL</th><th>Вышедш.</th><th>Конверсия</th><th>₽ / выш.</th>'+
-       (hasWb?'<th>Бюджет / нед</th><th>Расход</th><th>% бюджета</th><th>Остаток</th>':'')+
+       (hasWb?'<th>'+(c.isSum?'Бюджет':'Бюджет / нед')+'</th><th>Расход</th><th>% бюджета</th><th>Остаток</th>':'')+
        (hasCp?'<th>План ВК / Юла'+(hasDi?' / Директ':'')+'</th>':'')+'</tr></thead><tbody>';
     var sp=0,sf=0,ss=0,sa=0,sb=0,ssb=0,scp={vk:0,yu:0,di:0};
     c.projects.forEach(function(p){
