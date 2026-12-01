@@ -713,15 +713,16 @@ function renderSocial(w) {
 // Применяется только к неделям, для которых заведён разрез по клиентам.
 // Остальные периоды рендерятся как раньше.
 var CLIENTS = {
-  // 23–29 ноября: вкладки Авито в таблице ещё нет. Каналы за 23.11–01.12 от Дарьи (01.12.2026).
-  // chPlan, chBudget: таблица планов 1mVO_UnFz…, вкладка 23.11-29.11. Директ пришёл одной суммой,
-  // поэтому он целиком у Даниила, план = ОПИ 53 + ДРС 79, бюджет 18 497 + 27 571.
+  // 23–29 ноября: вкладки Авито в таблице ещё нет. ВК, Юла и Директ за чистые 23–29.11 по таблице планов
+  // 1mVO_UnFz…, вкладка 23.11-29.11 (факт по ОПИ и ДРС совпадает с данными Дарьи 30.11). Директ по клиентам
+  // взят оттуда же (01.12.2026): ОПИ 103 / 26 911 ₽, ДРС 93 / 24 298 ₽. 30.11–01.12 пойдут в неделю 30.11–06.12.
+  // chPlan, chBudget: та же вкладка на 30.11 (бюджет Директа ОПИ 18 497, ДРС 27 571).
   "23–29 ноября": [
-    { name:"Диана", scope:"ДРС — Авито, ВК, Юла (оперблок)", chPlan:{social:9,yula:6}, chBudget:{social:5535,yula:2712}, plan:null, adapted:null,
-      tools:{ avito:{pending:true}, direct:null, social:{leads:6,spend:4964}, yula:{leads:3,spend:1635} },
+    { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chPlan:{social:9,yula:6,direct:79}, chBudget:{social:5535,yula:2712,direct:27571}, plan:null, adapted:null,
+      tools:{ avito:{pending:true}, direct:{leads:93,spend:24298}, social:{leads:6,spend:4964}, yula:{leads:3,spend:1798} },
       projects:[] },
-    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла", chPlan:{social:21,yula:11,direct:132}, chBudget:{social:12915,yula:4972,direct:46068}, plan:null, adapted:null,
-      tools:{ avito:{pending:true}, direct:{leads:222,spend:60500}, social:{leads:13,spend:8057}, yula:{leads:8,spend:4360} },
+    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chPlan:{social:21,yula:11,direct:53}, chBudget:{social:12915,yula:4972,direct:18497}, plan:null, adapted:null,
+      tools:{ avito:{pending:true}, direct:{leads:103,spend:26911}, social:{leads:13,spend:8057}, yula:{leads:7,spend:4196} },
       projects:[] } ],
   "16–22 ноября": [
     { name:"Диана", scope:"ДРС — Авито, ВК, Юла (оперблок)", chBudget:{social:19680,yula:4520}, plan:3200, adapted:34, convCollecting:true,
