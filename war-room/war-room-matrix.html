@@ -725,6 +725,7 @@ var CLIENTS = {
   // (в отчёте доп. каналов 8 057 + 4 964 ₽, 685 ₽ за лид). При пересверке с отчётом не откатывать.
   // План ВК Дианы 5 вместо 9 из отчёта (Дарья 02.12.2026: «план по ВК Диане был 5 чел»), бюджет ВК = 5 × 1 096 ₽.
   // План Юлы Дианы 5 вместо 6 («по Юле тоже 5 чел»), бюджет Юлы = 5 × 733 ₽.
+  // План Даниила ВК 15 вместо 21, Юла 5 вместо 11 («план по ВК и Юле у Дани был 15 и 5»), бюджет = план × цена.
   "23–29 ноября": [
     { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chBudget:{social:5480,yula:3665,direct:24885}, plan:2830, adapted:21,
       tools:{ avito:{leads:2990,spend:232671}, direct:{leads:93,spend:24298}, social:{leads:6,spend:2910}, yula:{leads:3,spend:1798} },
@@ -746,38 +747,39 @@ var CLIENTS = {
         {n:"Ламода",plan:40,fact:42,spend:4787,ad:2,wb:10000,cp:{vk:0,yu:0,di:1}},
         {n:"АРСТ Логистика",plan:50,fact:60,spend:5072,ad:3,wb:7000,cp:{vk:0,yu:0,di:1}}
       ] },
-    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:23016,yula:8063,direct:16695}, plan:1225, adapted:85,
+    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:16440,yula:3665,direct:16695}, plan:1225, adapted:85,
       tools:{ avito:{leads:1182,spend:86773}, direct:{leads:103,spend:26911}, social:{leads:13,spend:6305}, yula:{leads:7,spend:4196} },
       projects:[
-        {n:"МАГНИТ КРД",plan:200,fact:226,spend:15733,ad:2,wb:32500,cp:{vk:3,yu:2,di:9}},
-        {n:"ЛЕНТА КРД",plan:60,fact:65,spend:3480,ad:2,wb:17500,cp:{vk:1,yu:1,di:3}},
-        {n:"ЛЕНТА КЗН",plan:100,fact:110,spend:6016,ad:1,wb:30000,cp:{vk:2,yu:1,di:4}},
+        {n:"МАГНИТ КРД",plan:200,fact:226,spend:15733,ad:2,wb:32500,cp:{vk:2,yu:1,di:9}},
+        {n:"ЛЕНТА КРД",plan:60,fact:65,spend:3480,ad:2,wb:17500,cp:{vk:1,yu:0,di:3}},
+        {n:"ЛЕНТА КЗН",plan:100,fact:110,spend:6016,ad:1,wb:30000,cp:{vk:1,yu:1,di:4}},
         {n:"ЛЕНТА ЧЛБ",plan:10,fact:13,spend:1067,ad:0,wb:7500,cp:{vk:0,yu:0,di:0}},
-        {n:"Курьеры",plan:550,fact:446,spend:32835,ad:9,wb:75000,cp:{vk:10,yu:5,di:24}},
-        {n:"Инвентаризация",plan:250,fact:258,spend:22654,ad:45,wb:50000,cp:{vk:4,yu:2,di:11}},
+        {n:"Курьеры",plan:550,fact:446,spend:32835,ad:9,wb:75000,cp:{vk:7,yu:2,di:24}},
+        {n:"Инвентаризация",plan:250,fact:258,spend:22654,ad:45,wb:50000,cp:{vk:3,yu:1,di:11}},
         {n:"Инвентаризация Вахта",plan:50,fact:54,spend:4200,ad:26,wb:25000,cp:{vk:1,yu:0,di:2}},
         {n:"Гравис",plan:5,fact:10,spend:788,ad:0,wb:5000,cp:{vk:0,yu:0,di:0}}
       ] } ],
   // 16–22 и 2–8 ноября: бюджеты недели (wb) пересверены 02.12.2026 с колонкой Q таблицы Авито, команда их поднимала
   // после внесения (Лента КРД ДРС 16–22: 120 000 ₽ по таблице вместо 100 000 от Дарьи 25.11).
+  // Диана 16–22: «идёт сбор информации» снят (Дарья 02.12.2026), пустые вышедшие = 0 (правило 06.11).
   "16–22 ноября": [
-    { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chBudget:{social:9864,yula:2199,direct:22680}, plan:3200, adapted:34, convCollecting:true,
+    { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chBudget:{social:9864,yula:2199,direct:22680}, plan:3200, adapted:34,
       tools:{ avito:{leads:3329,spend:263229}, direct:{leads:34,spend:19452}, social:{leads:7,spend:9724,ad:0}, yula:{leads:4,spend:1563,ad:0} },
       projects:[
         {n:"Урбан Дикси МСК",plan:50,fact:56,spend:6055,ad:13,wb:7500,cp:{vk:0,yu:0,di:1}},
         {n:"Табыш ЧЛБ",plan:300,fact:300,spend:20803,ad:17,wb:30000,cp:{vk:1,yu:0,di:7}},
         {n:"Лента ЧЛБ",plan:180,fact:188,spend:14442,ad:1,wb:20000,cp:{vk:1,yu:0,di:4}},
-        {n:"Пятёрочка ЧЛБ",plan:70,fact:70,spend:4738,ad:null,wb:10000,cp:{vk:0,yu:0,di:2}},
-        {n:"Табыш КЗН",plan:50,fact:53,spend:4638,ad:null,wb:10000,cp:{vk:0,yu:0,di:1}},
+        {n:"Пятёрочка ЧЛБ",plan:70,fact:70,spend:4738,ad:0,wb:10000,cp:{vk:0,yu:0,di:2}},
+        {n:"Табыш КЗН",plan:50,fact:53,spend:4638,ad:0,wb:10000,cp:{vk:0,yu:0,di:1}},
         {n:"Лента КЗН",plan:330,fact:337,spend:31676,ad:1,wb:35000,cp:{vk:1,yu:1,di:7}},
-        {n:"Пятёрочка КЗН",plan:20,fact:25,spend:2870,ad:null,wb:3750,cp:{vk:0,yu:0,di:0}},
-        {n:"Лента КРД",plan:1700,fact:1748,spend:112390,ad:null,wb:120000,cp:{vk:5,yu:2,di:38}},
-        {n:"Магнит КРД",plan:70,fact:72,spend:4809,ad:null,wb:5000,cp:{vk:0,yu:0,di:2}},
-        {n:"Лента СПБ",plan:200,fact:226,spend:33140,ad:null,wb:40000,cp:{vk:1,yu:0,di:4}},
-        {n:"Верный",plan:50,fact:57,spend:3820,ad:null,wb:10000,cp:{vk:0,yu:0,di:1}},
-        {n:"Рэми",plan:70,fact:75,spend:3216,ad:null,wb:10000,cp:{vk:0,yu:0,di:2}},
-        {n:"Сбер Логистика",plan:40,fact:46,spend:5593,ad:null,wb:25000,cp:{vk:0,yu:0,di:1}},
-        {n:"Нойтэк",plan:30,fact:30,spend:6409,ad:null,wb:12500,cp:{vk:0,yu:0,di:1}},
+        {n:"Пятёрочка КЗН",plan:20,fact:25,spend:2870,ad:0,wb:3750,cp:{vk:0,yu:0,di:0}},
+        {n:"Лента КРД",plan:1700,fact:1748,spend:112390,ad:0,wb:120000,cp:{vk:5,yu:2,di:38}},
+        {n:"Магнит КРД",plan:70,fact:72,spend:4809,ad:0,wb:5000,cp:{vk:0,yu:0,di:2}},
+        {n:"Лента СПБ",plan:200,fact:226,spend:33140,ad:0,wb:40000,cp:{vk:1,yu:0,di:4}},
+        {n:"Верный",plan:50,fact:57,spend:3820,ad:0,wb:10000,cp:{vk:0,yu:0,di:1}},
+        {n:"Рэми",plan:70,fact:75,spend:3216,ad:0,wb:10000,cp:{vk:0,yu:0,di:2}},
+        {n:"Сбер Логистика",plan:40,fact:46,spend:5593,ad:0,wb:25000,cp:{vk:0,yu:0,di:1}},
+        {n:"Нойтэк",plan:30,fact:30,spend:6409,ad:0,wb:12500,cp:{vk:0,yu:0,di:1}},
         {n:"Ламода",plan:40,fact:46,spend:8630,ad:2,wb:10000,cp:{vk:0,yu:0,di:1}}
       ] },
     { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:23016,yula:8796,direct:15120}, plan:1465, adapted:120, outNote:"Магнит КЗН 1, Яндекс Директ 2",
