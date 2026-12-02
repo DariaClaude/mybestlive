@@ -3707,7 +3707,7 @@ const WAR_ROOM_DATA = {
         },
         {
           "name": "✈ Страница компании Telegram",
-          "platform": "Команда RM Group",
+          "platform": "команда компании",
           "stats": [
             { "label": "Подписчики за октябрь", "value": "123 → 126 (+3)" },
             { "label": "Публикации за октябрь", "value": "5 · 1, 5, 8, 22 и 28 октября" },
@@ -3927,7 +3927,7 @@ const WAR_ROOM_DATA = {
         },
         {
           "name": "✈ Страница компании Telegram",
-          "platform": "Команда RM Group",
+          "platform": "команда компании",
           "stats": [
             {
               "label": "Подписчики за октябрь",
@@ -4159,7 +4159,7 @@ const WAR_ROOM_DATA = {
         },
         {
           "name": "✈ Страница компании Telegram",
-          "platform": "Команда RM Group",
+          "platform": "команда компании",
           "stats": [
             {
               "label": "Подписчики за октябрь",
@@ -4391,7 +4391,7 @@ const WAR_ROOM_DATA = {
         },
         {
           "name": "✈ Страница компании Telegram",
-          "platform": "Команда RM Group",
+          "platform": "команда компании",
           "stats": [
             {
               "label": "Подписчики за октябрь",
