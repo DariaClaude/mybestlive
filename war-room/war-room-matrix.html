@@ -1600,9 +1600,10 @@ function cellDelta(cur, prev, goodUp) {
          (d > 0 ? '\u2191' : '\u2193') + ' ' + sign(p) + '%</span>';
 }
 
-// Ячейка «План»: план клиента по проектам Авито и процент выполнения.
-// Выполнение считаем по лидам Авито — план ставится на Авито-проекты,
-// так цифра совпадает с «Итого» в детализации.
+// Ячейка «План»: план клиента по всем каналам (Авито + ВК + Юла + Директ) и процент выполнения
+// по всем лидам клиента. Дарья 02.12.2026: «итогово план выполнен или нет по Диане и Дане надо судить
+// не только по цифрам Авито, но совокупно, сколько сделали лидов со всех каналов». Так же считает шапка «Лиды».
+// План только Авито — в детализации по проектам (строка «Итого»).
 // План по каналам (ВК, Юла, Директ) Дарья задаёт на неделю общей цифрой; он разнесён по проектам
 // пропорционально плану Авито: p.cp = {vk, yu, di}. План клиента по каналу = сумма по его проектам.
 var CP_KEY = { social:'vk', yula:'yu', direct:'di' };
@@ -1620,10 +1621,14 @@ function chPlanNote(fact, plan) {
   return '<span class="cell-s" style="font-weight:700;color:'+(pct>=100?'#10B981':'#F59E0B')+'">план '+fmt(plan)+' · '+pct+'%</span>';
 }
 
-function planCell(plan, avitoLeads) {
+// План клиента по всем каналам: Авито (c.plan) + планы ВК, Юлы, Директа.
+function cliPlanAll(c) {
+  return (c.plan || 0) + (cliChPlan(c,'social') || 0) + (cliChPlan(c,'yula') || 0) + (cliChPlan(c,'direct') || 0);
+}
+function planCell(plan, leads) {
   if (!plan) return '<span class="cell-none">—</span>';
-  if (avitoLeads == null) return '<span class="cell-l">'+fmt(plan)+'</span>';
-  var pct = Math.round(avitoLeads / plan * 100);
+  if (leads == null) return '<span class="cell-l">'+fmt(plan)+'</span>';
+  var pct = Math.round(leads / plan * 100);
   return '<span class="cell-l">'+fmt(plan)+'</span>'+
          '<span class="cell-s" style="font-weight:700;color:'+(pct>=100?'#10B981':'#F59E0B')+'">выполнен '+pct+'%</span>';
 }
@@ -1640,7 +1645,7 @@ function renderCliMatrix(cw, pcw) {
     var pc = partial ? null : (pcw && pcw[i]), t=cliTotals(c), ptt=(pc && !cPend)?cliTotals(pc):null;
     var av=c.tools.avito;
     h+='<tr><td><div class="cl-name">'+esc(c.name)+'</div><div class="cl-scope">'+esc(c.scope)+'</div></td>';
-    h+='<td class="col-tot">'+planCell(c.plan, (av && !av.pending) ? av.leads : null)+'</td>';
+    h+='<td class="col-tot">'+planCell(cliPlanAll(c), t.leads)+'</td>';
     h+='<td class="col-tot"><span class="cell-l">'+fmt(t.leads)+'</span>'+
        (ptt?'<span class="cell-s '+(t.leads>=ptt.leads?'stat-up':'stat-down')+'" style="color:'+(t.leads>=ptt.leads?'#10B981':'#EF4444')+';font-weight:700">'+(t.leads>=ptt.leads?'↑':'↓')+' '+sign(t.leads-ptt.leads)+' ('+sign(Math.round((t.leads-ptt.leads)/ptt.leads*100))+'%)</span>':'')+'</td>';
     NEW_TOOLS.forEach(function(tool){
@@ -1672,7 +1677,7 @@ function renderCliMatrix(cw, pcw) {
   });
   var tt=cliWeekTotals(cw), tav=cliToolTotal(cw,'avito');
   h+='<tr class="total"><td>Итого</td>'+
-     '<td class="col-tot">'+planCell(cw.reduce(function(s,c){ return s+(c.plan||0); },0), tav.any ? tav.leads : null)+'</td>'+
+     '<td class="col-tot">'+planCell(tt.plan, tt.leads)+'</td>'+
      '<td class="col-tot">'+fmt(tt.leads)+'</td>';
   NEW_TOOLS.forEach(function(tool){
     var tv=cliToolTotal(cw,tool.k), ptv = pcw ? cliToolTotal(pcw,tool.k) : null;
