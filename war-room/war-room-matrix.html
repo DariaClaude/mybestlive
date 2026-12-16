@@ -713,18 +713,54 @@ function renderSocial(w) {
 // Применяется только к неделям, для которых заведён разрез по клиентам.
 // Остальные периоды рендерятся как раньше.
 var CLIENTS = {
-  // 7–13 декабря (заведена 14.12.2026): вкладки Авито 07.12-13.12 в таблице нет → pending. В отчёте доп. каналов
-  // («План декабрь», «07.12–13.12») факты недели пустые → ВК, Юла и Директ из сообщения Дарьи 14.12 за 07.12–13.12.
-  // Директ 93 / 85 680,56 ₽ без разбивки → по плану лидов Директа 30 / 336: Даниил 8, Диана 85, расход по равной цене (921 ₽).
-  // Юла 4 + 3 лида при расходе 0 ₽ (так в данных). ВК 0 / 0 (бюджет перераспределён на Директ). План и бюджет каналов:
-  // «План декабрь», колонка E. Когда отчёт за неделю заполнят, Директ по клиентам взять из него.
+  // 7–13 декабря: Авито из вкладки «07.12-13.12» таблицы Авито (внесена 16.12.2026, Дарья: «и возьми все цифры с авито тоже»):
+  // план, факт, расход (колонка I), вышедшие (K, все ячейки заполнены → нули = 0), бюджет недели wb = колонка Q.
+  // Строки 0/0 (Гравис, Пятёрочка ЧЛБ ОПИ, Магнит КЗН, Таблоджикс, Магнит МСК) не вносил. Пирелли: Q = 0 → без wb.
+  // Новые строки Аллы (Дикси СПБ, Магнит, Вкусвилл, Ламода, Трастлайн, Нойтэк, Сбер Логистика) без плана → plan:null.
+  // ВК, Юла и Директ по отчёту доп. каналов («План декабрь», колонка F): Директ ОПИ 17 / 16 365,90, ДРС 72 / 69 314,40
+  // (в сообщении Дарьи 14.12 было 93 / 85 680,56 без разбивки). План каналов разнесён по проектам (cp) пропорционально
+  // плану Авито, наибольшие остатки; chBudget из колонки E. Сообщение 16.12 за 07–16.12 (Директ 126 / 110 190,48 ₽,
+  // вышедшие 4) только в алерте: хвост 14–16.12 пойдёт в неделю 14–20 декабря.
   "7–13 декабря": [
-    { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chPlan:{social:0,yula:6,direct:336}, chBudget:{social:0,yula:3114,direct:120960}, plan:null, adapted:null,
-      tools:{ avito:{pending:true}, direct:{leads:85,spend:78310}, social:{leads:0,spend:0}, yula:{leads:3,spend:0} },
-      projects:[] },
-    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chPlan:{social:0,yula:8,direct:30}, chBudget:{social:0,yula:4152,direct:10800}, plan:null, adapted:null,
-      tools:{ avito:{pending:true}, direct:{leads:8,spend:7371}, social:{leads:0,spend:0}, yula:{leads:4,spend:0} },
-      projects:[] } ],
+    { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chBudget:{social:0,yula:3114,direct:120960}, plan:2610, adapted:22,
+      tools:{ avito:{leads:3010,spend:266757}, direct:{leads:72,spend:69314}, social:{leads:0,spend:0}, yula:{leads:3,spend:0} },
+      projects:[
+        {n:"Урбан Дикси МСК",plan:30,fact:36,spend:5950,ad:9,wb:15000,cp:{vk:0,yu:0,di:4}},
+        {n:"Дикси СПБ (Алла)",plan:null,fact:17,spend:3938,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Магнит (Алла)",plan:null,fact:35,spend:2170,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Вкусвилл (Алла)",plan:null,fact:11,spend:1926,ad:1,cp:{vk:0,yu:0,di:0}},
+        {n:"Ламода (Алла)",plan:null,fact:17,spend:1938,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Трастлайн (Алла)",plan:null,fact:3,spend:1392,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Нойтэк (Алла)",plan:null,fact:45,spend:6166,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Сбер Логистика (Алла)",plan:null,fact:27,spend:3498,ad:0,cp:{vk:0,yu:0,di:0}},
+        {n:"Табыш ЧЛБ",plan:150,fact:176,spend:10970,ad:3,wb:30000,cp:{vk:0,yu:1,di:19}},
+        {n:"Лента ЧЛБ",plan:200,fact:212,spend:16952,ad:1,wb:25000,cp:{vk:0,yu:1,di:26}},
+        {n:"Пятёрочка ЧЛБ",plan:100,fact:115,spend:6303,ad:1,wb:10000,cp:{vk:0,yu:0,di:13}},
+        {n:"Табыш КЗН",plan:60,fact:68,spend:5512,ad:1,wb:10000,cp:{vk:0,yu:0,di:8}},
+        {n:"Лента КЗН",plan:200,fact:204,spend:21373,ad:0,wb:35000,cp:{vk:0,yu:1,di:26}},
+        {n:"Пятёрочка КЗН",plan:10,fact:9,spend:971,ad:0,wb:4000,cp:{vk:0,yu:0,di:1}},
+        {n:"Лента КРД",plan:1100,fact:1195,spend:85008,ad:0,wb:120000,cp:{vk:0,yu:3,di:142}},
+        {n:"Магнит КРД",plan:100,fact:122,spend:9912,ad:0,wb:15000,cp:{vk:0,yu:0,di:13}},
+        {n:"Лента СПБ",plan:150,fact:161,spend:18352,ad:0,wb:100000,cp:{vk:0,yu:0,di:19}},
+        {n:"Верный",plan:80,fact:95,spend:5567,ad:1,wb:10000,cp:{vk:0,yu:0,di:10}},
+        {n:"Рэми",plan:90,fact:94,spend:3859,ad:0,wb:10000,cp:{vk:0,yu:0,di:11}},
+        {n:"Сбер Логистика",plan:100,fact:120,spend:17000,ad:0,wb:25000,cp:{vk:0,yu:0,di:13}},
+        {n:"Нойтэк",plan:60,fact:60,spend:10000,ad:1,wb:12500,cp:{vk:0,yu:0,di:8}},
+        {n:"Ламода",plan:130,fact:130,spend:19000,ad:4,wb:20000,cp:{vk:0,yu:0,di:17}},
+        {n:"АРСТ Логистика",plan:50,fact:58,spend:9000,ad:0,wb:25000,cp:{vk:0,yu:0,di:6}}
+      ] },
+    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:0,yula:4152,direct:10800}, plan:1450, adapted:55,
+      tools:{ avito:{leads:1538,spend:145397}, direct:{leads:17,spend:16366}, social:{leads:0,spend:0}, yula:{leads:4,spend:0} },
+      projects:[
+        {n:"ЛЕНТА КЗН",plan:300,fact:313,spend:28412,ad:0,wb:30000,cp:{vk:0,yu:2,di:7}},
+        {n:"ЛЕНТА ЧЛБ",plan:100,fact:99,spend:12423,ad:0,wb:20000,cp:{vk:0,yu:1,di:2}},
+        {n:"Курьеры",plan:250,fact:258,spend:33281,ad:6,wb:75000,cp:{vk:0,yu:1,di:5}},
+        {n:"Инвентаризация",plan:300,fact:317,spend:33099,ad:40,wb:50000,cp:{vk:0,yu:2,di:6}},
+        {n:"МАГНИТ КРД",plan:50,fact:69,spend:5093,ad:0,wb:32500,cp:{vk:0,yu:0,di:1}},
+        {n:"ЛЕНТА КРД",plan:250,fact:268,spend:15371,ad:0,wb:17500,cp:{vk:0,yu:1,di:5}},
+        {n:"Пирелли",plan:50,fact:58,spend:4484,ad:0,cp:{vk:0,yu:0,di:1}},
+        {n:"Инвентаризация Вахта",plan:150,fact:156,spend:13234,ad:9,wb:25000,cp:{vk:0,yu:1,di:3}}
+      ] } ],
   // 30 ноября – 6 декабря: Авито из вкладки «30.11-06.12» таблицы Авито (внесена 09.12.2026, Дарья: «обнови дашборд
   // на Авито за последнюю неделю»): план, факт, расход (колонка I), вышедшие (K, все ячейки заполнены → нули = 0),
   // бюджет недели wb = колонка Q. Строки 0/0 (Гравис, Пятёрочка ЧЛБ ОПИ, Магнит КЗН, Пирелли, Таблоджикс, Магнит МСК) не вносил.
@@ -1782,11 +1818,13 @@ function renderCliDetails(cw, pcw) {
     var sp=0,sf=0,ss=0,sa=0,sb=0,ssb=0,scp={vk:0,yu:0,di:0};
     c.projects.forEach(function(p){
       // pctPlan, не pc — иначе затеняется клиент прошлой недели и сравнение конверсий не считается
-      var pctPlan=Math.round(p.fact/p.plan*100); sp+=p.plan; sf+=p.fact; ss+=p.spend; sa+=(p.ad||0);
+      // Проект без плана в таблице Авито (plan:null, новые строки Аллы 07–13.12): в «%» пишем «без плана», в сумму плана не входит.
+      var hasPl = p.plan != null && p.plan > 0;
+      var pctPlan=hasPl?Math.round(p.fact/p.plan*100):null; sp+=(hasPl?p.plan:0); sf+=p.fact; ss+=p.spend; sa+=(p.ad||0);
       if (p.wb != null) { sb+=p.wb; ssb+=p.spend; }
       if (p.cp) { scp.vk+=(p.cp.vk||0); scp.yu+=(p.cp.yu||0); scp.di+=(p.cp.di||0); }
-      h+='<tr><td>'+esc(p.n)+'</td><td>'+fmt(p.plan)+'</td><td>'+fmt(p.fact)+'</td>'+
-         '<td><span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span></td>'+
+      h+='<tr><td>'+esc(p.n)+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
+         '<td>'+(hasPl?'<span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span>':'<span class="conv-zero">без плана</span>')+'</td>'+
          '<td>'+fmt(Math.round(p.spend/p.fact))+' ₽</td><td>'+(p.ad==null?'<span class="conv-zero">—</span>':fmt(p.ad))+'</td>'+
          '<td>'+projConv(p.ad, p.fact)+'</td>'+
          '<td>'+(p.ad?fmt(Math.round(p.spend/p.ad))+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
