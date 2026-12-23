@@ -30,6 +30,13 @@
   .tab-btn.active { color: #0EA5E9; border-bottom-color: #0EA5E9; }
   .tab-btn.tab-sum { color: #0F172A; background: #F1F5F9; border-radius: 8px 8px 0 0; margin-right: 8px; }
   .tab-btn.tab-sum.active { color: #0EA5E9; }
+  /* 23.12.2026: недели — выпадающим списком вместо длинного ряда вкладок */
+  .week-pick { display:flex; align-items:center; gap:8px; padding:7px 0; }
+  .week-pick label { font-size:12px; font-weight:600; color:#94A3B8; }
+  .week-select { font-family:Inter,sans-serif; font-size:13px; font-weight:600; color:#64748B; padding:7px 32px 7px 12px; border:1px solid #E2E8F0; border-radius:8px; cursor:pointer;
+    -webkit-appearance:none; appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394A3B8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .week-select:hover { border-color:#CBD5E1; }
+  .week-select.active { color:#0EA5E9; border-color:#0EA5E9; box-shadow:0 0 0 3px rgba(14,165,233,.12); }
 
   /* LAYOUT */
   .content { padding: 24px 32px; max-width: 1600px; }
@@ -1976,7 +1983,7 @@ function renderPeriod(idx) {
 
 function renderTabs() {
   var bar = document.getElementById('tabs-bar');
-  bar.querySelectorAll('.tab-btn').forEach(function(b) { b.remove(); });
+  bar.querySelectorAll('.tab-btn, .week-pick').forEach(function(b) { b.remove(); });
   var refBtn = document.getElementById('refresh-btn');
   // Сводные вкладки — первыми слева, до недель.
   SUMMARIES.forEach(function(sm) {
@@ -1987,17 +1994,43 @@ function renderTabs() {
     b.onclick = function() { showSummary(sm.key); };
     bar.insertBefore(b, refBtn);
   });
-  // Свежие периоды — слева: перебираем массив от последнего к первому.
+  // 23.12.2026 Дарья: «даты наверху в выпадающий список оформить понедельно, чтобы не тянулся справа хвост».
+  // Недели — один список, свежие сверху, сгруппированы по месяцам (месяц недели — по четвергу, см. weekMonth).
+  var wrap = document.createElement('div');
+  wrap.className = 'week-pick';
+  var lab = document.createElement('label');
+  lab.htmlFor = 'week-select';
+  lab.textContent = 'Неделя';
+  var sel = document.createElement('select');
+  sel.id = 'week-select';
+  sel.className = 'week-select active';
+  var groups = {};
   for (var i = W.length - 1; i >= 0; i--) {
-    (function(idx) {
-      var b = document.createElement('button');
-      b.className = 'tab-btn' + (idx === currentIdx ? ' active' : '');
-      b.textContent = W[idx].label;
-      b.dataset.idx = idx;
-      b.onclick = function() { showPeriod(idx); };
-      bar.insertBefore(b, refBtn);
-    })(i);
+    var mon = weekMonth(W[i].label);
+    if (!groups[mon]) { groups[mon] = document.createElement('optgroup'); groups[mon].label = mon; sel.appendChild(groups[mon]); }
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = W[i].label;
+    if (i === currentIdx) o.selected = true;
+    groups[mon].appendChild(o);
   }
+  sel.onchange = function() { showPeriod(+sel.value); };
+  wrap.appendChild(lab);
+  wrap.appendChild(sel);
+  bar.insertBefore(wrap, refBtn);
+}
+
+// Месяц недели для группировки в списке: по четвергу, то есть по месяцу, где больше дней недели
+// («30 ноября–6 декабря» → Декабрь, «26 октября–1 ноября» → Октябрь), как месяцы считаются в таблице Авито.
+var MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function weekMonth(label) {
+  var m = String(label).match(/^(\d+)(?:\s+([а-я]+))?\s*[–-]\s*(\d+)\s+([а-я]+)/);
+  if (!m) return 'Другое';
+  var m2 = MONTHS_GEN.indexOf(m[4]), m1 = m[2] ? MONTHS_GEN.indexOf(m[2]) : m2;
+  if (m1 < 0 || m2 < 0) return 'Другое';
+  var dim = new Date(2026, m1 + 1, 0).getDate();
+  return MONTHS_NOM[(+m[1] + 3 > dim) ? m2 : m1];
 }
 
 function renderAll() {
@@ -2014,10 +2047,14 @@ function showPeriod(idx) {
   document.querySelectorAll('.period-section').forEach(function(el) { el.classList.toggle('active', el.id === 'period-' + idx); });
   // Порядок вкладок обратный порядку данных — сверяем по data-idx, не по позиции.
   document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.toggle('active', el.dataset.idx != null && +el.dataset.idx === idx); });
+  var sel = document.getElementById('week-select');
+  if (sel) { sel.value = String(idx); sel.classList.add('active'); }
 }
 function showSummary(key) {
   document.querySelectorAll('.period-section').forEach(function(el) { el.classList.toggle('active', el.dataset.key === key); });
   document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.toggle('active', el.dataset.key === key); });
+  var sel = document.getElementById('week-select');
+  if (sel) sel.classList.remove('active');
 }
 
 // ── Валидация данных (пункт 2): расхождения — в консоль и статус ────
