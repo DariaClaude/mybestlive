@@ -1878,35 +1878,60 @@ function renderCliDetails(cw, pcw) {
        '<table class="pt'+(hasWb?' pt-wb':'')+'"><thead><tr><th>Проект</th><th>План</th><th>Факт</th><th>%</th><th>CPL</th><th>Вышедш.</th><th>Конверсия</th><th>₽ / выш.</th>'+
        (hasWb?'<th>'+(c.isSum?'Бюджет':'Бюджет / нед')+'</th><th>Расход</th><th>% бюджета</th><th>Остаток</th>':'')+
        (hasCp?'<th>План ВК / Юла'+(hasDi?' / Директ':'')+'</th>':'')+'</tr></thead><tbody>';
-    var sp=0,sf=0,ss=0,sa=0,sb=0,ssb=0,scp={vk:0,yu:0,di:0};
-    c.projects.forEach(function(p){
+    // 23.12.2026 Дарья: проекты Аллы («(Алла)» в названии) — вверху блока со своим итогом «Итого Алла»,
+    // ниже проекты отдела маркетинга и их итог. Конверсия и стоимость вышедшего в итогах — по своим строкам (метод Маруси).
+    // Шапка и матрица по-прежнему считают клиента целиком. Без строк Аллы блок как раньше: одна строка «Итого».
+    var isAlla = function(p){ return /\(Алла\)/.test(p.n); };
+    var alla = c.projects.filter(isAlla), mkt = c.projects.filter(function(p){ return !isAlla(p); });
+    var subC = function(cl, list){ return { projects:list, tools:cl.tools, adapted:null, convDone:cl.convDone }; };
+    var pPr = (pc && pc.projects) ? pc.projects : [];
+    var projRow = function(p){
       // pctPlan, не pc — иначе затеняется клиент прошлой недели и сравнение конверсий не считается
       // Проект без плана в таблице Авито (plan:null, новые строки Аллы 07–13.12): в «%» пишем «без плана», в сумму плана не входит.
       var hasPl = p.plan != null && p.plan > 0;
-      var pctPlan=hasPl?Math.round(p.fact/p.plan*100):null; sp+=(hasPl?p.plan:0); sf+=p.fact; ss+=p.spend; sa+=(p.ad||0);
-      if (p.wb != null) { sb+=p.wb; ssb+=p.spend; }
-      if (p.cp) { scp.vk+=(p.cp.vk||0); scp.yu+=(p.cp.yu||0); scp.di+=(p.cp.di||0); }
-      h+='<tr><td>'+esc(p.n)+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
+      var pctPlan=hasPl?Math.round(p.fact/p.plan*100):null;
+      return '<tr><td>'+esc(p.n)+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
          '<td>'+(hasPl?'<span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span>':'<span class="conv-zero">без плана</span>')+'</td>'+
          '<td>'+fmt(Math.round(p.spend/p.fact))+' ₽</td><td>'+(p.ad==null?'<span class="conv-zero">—</span>':fmt(p.ad))+'</td>'+
          '<td>'+projConv(p.ad, p.fact)+'</td>'+
          '<td>'+(p.ad?fmt(Math.round(p.spend/p.ad))+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
          (hasWb?budgetCells(p.wb, p.spend):'')+(hasCp?(p.cp?cpCell(p.cp):'<td><span class="conv-zero">—</span></td>'):'')+'</tr>';
-    });
-    var avg = cliConv(c), pavg = pc ? cliConv(pc) : null, cost = cliCostOut(c);
+    };
+    // Строка итога по списку проектов: cc — клиент (или его часть), pcc — та же часть прошлой недели.
+    var totalRow = function(label, list, cc, pcc){
+      var sp=0,sf=0,ss=0,sa=0,sb=0,ssb=0,lwb=false,scp={vk:0,yu:0,di:0};
+      list.forEach(function(p){
+        sp+=((p.plan != null && p.plan > 0)?p.plan:0); sf+=p.fact; ss+=p.spend; sa+=(p.ad||0);
+        if (p.wb != null) { lwb=true; sb+=p.wb; ssb+=p.spend; }
+        if (p.cp) { scp.vk+=(p.cp.vk||0); scp.yu+=(p.cp.yu||0); scp.di+=(p.cp.di||0); }
+      });
+      var avg = cliConv(cc), pavg = pcc ? cliConv(pcc) : null, cost = cliCostOut(cc);
+      var davg = (convReady(cc) && avg != null && pavg != null) ? avg - pavg : null;
+      // Если «Вышедшие» не заполнены ни по одному проекту, в итоге прочерк, а не ноль.
+      var anyAd = list.some(function(p){ return p.ad != null; });
+      return '<tr class="sum"><td>'+label+'</td><td>'+(sp?fmt(sp):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(sf)+'</td>'+
+         '<td>'+(sp?Math.round(sf/sp*100)+'%':'<span class="conv-zero">без плана</span>')+'</td>'+
+         '<td>'+fmt(Math.round(ss/sf))+' ₽</td><td>'+(anyAd?fmt(sa):'<span class="conv-zero">—</span>')+'</td>'+
+         '<td>'+(avg==null?'<span class="conv-zero">—</span>':
+           '<span class="'+(avg>=25?'conv-hi':'conv-yellow')+'" style="font-weight:700">'+dec1(avg)+'%</span>')+
+         (davg==null?'':(Math.abs(davg)<0.05?'<div style="font-size:10px;color:#94A3B8">\u2192 0 п.п.</div>'
+           :'<div style="font-size:10px;font-weight:700;color:'+(davg>0?'#10B981':'#F59E0B')+'">'+
+             (davg>0?'\u2191 +':'\u2193 ')+dec1(davg)+' п.п.</div>'))+
+         '</td><td>'+(cost!=null?fmt(cost)+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
+         (hasWb?budgetCells(lwb?sb:null, ssb):'')+(hasCp?cpCell(scp):'')+'</tr>';
+    };
+    if (alla.length) {
+      var pAlla = pPr.filter(isAlla), pMkt = pPr.filter(function(p){ return !isAlla(p); });
+      alla.forEach(function(p){ h+=projRow(p); });
+      h+=totalRow('Итого Алла', alla, subC(c, alla), pAlla.length ? subC(pc, pAlla) : null);
+      mkt.forEach(function(p){ h+=projRow(p); });
+      h+=totalRow('Итого отдел маркетинга', mkt, subC(c, mkt), pMkt.length ? subC(pc, pMkt) : null);
+    } else {
+      c.projects.forEach(function(p){ h+=projRow(p); });
+      h+=totalRow('Итого', c.projects, c, pc);
+    }
     var rows = cliRows(c), outN = (c.adapted != null && rows && rows.any) ? c.adapted - rows.ad : 0;
-    var davg = (convReady(c) && avg != null && pavg != null) ? avg - pavg : null;
-    // Если «Вышедшие» не заполнены ни по одному проекту, в итоге прочерк, а не ноль.
-    var anyAd = c.projects.some(function(p){ return p.ad != null; });
-    h+='<tr class="sum"><td>Итого</td><td>'+fmt(sp)+'</td><td>'+fmt(sf)+'</td><td>'+Math.round(sf/sp*100)+'%</td>'+
-       '<td>'+fmt(Math.round(ss/sf))+' ₽</td><td>'+(anyAd?fmt(sa):'<span class="conv-zero">—</span>')+'</td>'+
-       '<td>'+(avg==null?'<span class="conv-zero">—</span>':
-         '<span class="'+(avg>=25?'conv-hi':'conv-yellow')+'" style="font-weight:700">'+dec1(avg)+'%</span>')+
-       (davg==null?'':(Math.abs(davg)<0.05?'<div style="font-size:10px;color:#94A3B8">\u2192 0 п.п.</div>'
-         :'<div style="font-size:10px;font-weight:700;color:'+(davg>0?'#10B981':'#F59E0B')+'">'+
-           (davg>0?'\u2191 +':'\u2193 ')+dec1(davg)+' п.п.</div>'))+
-       '</td><td>'+(cost!=null?fmt(cost)+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
-       (hasWb?budgetCells(sb, ssb):'')+(hasCp?cpCell(scp):'')+'</tr></tbody></table>'+
+    h+='</tbody></table>'+
        (outN > 0 ? '<div style="font-size:11px;color:#94A3B8;margin-top:8px">Ещё '+fmt(outN)+' вышедших вне проектов недели'+
          (c.outNote ? ' ('+esc(c.outNote)+')' : '')+', в конверсию и стоимость вышедшего не входят.</div>' : '')+'</div>';
   });
