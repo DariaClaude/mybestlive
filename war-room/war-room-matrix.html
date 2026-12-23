@@ -1881,6 +1881,7 @@ function renderCliDetails(cw, pcw) {
     // 23.12.2026 Дарья: проекты Аллы («(Алла)» в названии) — вверху блока со своим итогом «Итого Алла»,
     // ниже проекты отдела маркетинга и их итог. Конверсия и стоимость вышедшего в итогах — по своим строкам (метод Маруси).
     // Шапка и матрица по-прежнему считают клиента целиком. Без строк Аллы блок как раньше: одна строка «Итого».
+    // 23.12.2026 Дарья: «Алла и отдел маркетинга в Итого не надо отдельно писать» → обе строки итога подписаны просто «Итого».
     var isAlla = function(p){ return /\(Алла\)/.test(p.n); };
     var alla = c.projects.filter(isAlla), mkt = c.projects.filter(function(p){ return !isAlla(p); });
     var subC = function(cl, list){ return { projects:list, tools:cl.tools, adapted:null, convDone:cl.convDone }; };
@@ -1923,9 +1924,9 @@ function renderCliDetails(cw, pcw) {
     if (alla.length) {
       var pAlla = pPr.filter(isAlla), pMkt = pPr.filter(function(p){ return !isAlla(p); });
       alla.forEach(function(p){ h+=projRow(p); });
-      h+=totalRow('Итого Алла', alla, subC(c, alla), pAlla.length ? subC(pc, pAlla) : null);
+      h+=totalRow('Итого', alla, subC(c, alla), pAlla.length ? subC(pc, pAlla) : null);
       mkt.forEach(function(p){ h+=projRow(p); });
-      h+=totalRow('Итого отдел маркетинга', mkt, subC(c, mkt), pMkt.length ? subC(pc, pMkt) : null);
+      h+=totalRow('Итого', mkt, subC(c, mkt), pMkt.length ? subC(pc, pMkt) : null);
     } else {
       c.projects.forEach(function(p){ h+=projRow(p); });
       h+=totalRow('Итого', c.projects, c, pc);
