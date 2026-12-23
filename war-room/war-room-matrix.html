@@ -1814,7 +1814,7 @@ function planCell(plan, leads) {
 
 function renderCliMatrix(cw, pcw) {
   var h='<div class="card" style="margin-bottom:16px"><div class="card-title"><span class="dot dot-blue"></span>Клиенты × инструменты'+
-        '<span class="fmt-badge">НОВЫЙ ФОРМАТ</span></div>'+
+        '</div>'+ // 23.12.2026 Дарья: плашка «НОВЫЙ ФОРМАТ» убрана
         '<table class="mx"><thead><tr><th>Клиент</th><th class="col-tot">План</th><th class="col-tot">Итого лидов</th>';
   NEW_TOOLS.forEach(function(t){ h+='<th>'+t.n+'</th>'; });
   h+='<th class="col-tot">Бюджет</th><th class="col-tot">CPL средний</th><th class="col-tot">Конверсия</th><th class="col-tot">₽ / вышедший</th></tr></thead><tbody>';
