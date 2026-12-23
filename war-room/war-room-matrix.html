@@ -1875,7 +1875,7 @@ function renderCliDetails(cw, pcw) {
     var hasCp = c.projects.some(function(p){ return p.cp; }), hasDi = c.projects.some(function(p){ return p.cp && p.cp.di != null; });
     var cpCell = function(cp){ return '<td style="white-space:nowrap">'+fmt(cp.vk||0)+' / '+fmt(cp.yu||0)+(hasDi?' / '+fmt(cp.di||0):'')+'</td>'; };
     h+='<div class="card"><div class="card-title"><span class="dot dot-'+(c.name==='Даниил'?'blue':'orange')+'"></span>'+esc(c.name)+' — детализация'+
-       '<span class="fmt-badge" style="background:#E2E8F0;color:#64748B">'+esc(c.scope.split(' — ')[0])+' · проекты Авито'+(hasWb?(c.isSum?' · бюджет: сумма недель по таблице Авито':' · бюджет недели по таблице Авито'):'')+'</span></div>'+
+       '<span class="fmt-badge" style="background:#E2E8F0;color:#64748B">'+esc(c.scope.split(' — ')[0])+' · проекты Авито'+'</span></div>'+ // 23.12.2026 Дарья: подпись про бюджет недели убрана, лишнее
        '<table class="pt'+(hasWb?' pt-wb':'')+'"><thead><tr><th>Проект</th><th>План</th><th>Факт</th><th>%</th><th>CPL</th><th>Вышедш.</th><th>Конверсия</th><th>₽ / выш.</th>'+
        (hasWb?'<th>'+(c.isSum?'Бюджет':'Бюджет / нед')+'</th><th>Расход</th><th>% бюджета</th><th>Остаток</th>':'')+
        (hasCp?'<th>План ВК / Юла'+(hasDi?' / Директ':'')+'</th>':'')+'</tr></thead><tbody>';
