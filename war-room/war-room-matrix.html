@@ -267,6 +267,7 @@
   .pt td { font-size:13px; padding:6px; border-top:1px solid #F8FAFC; color:#334155; text-align:right; }
   .pt td:first-child { text-align:left; font-weight:600; }
   .pt tr.sum td { border-top:2px solid #E2E8F0; font-weight:700; background:#F8FAFC; }
+  .pt tr.pt-gap td { height:18px; padding:0; border:none; background:transparent; }
   .pill { font-size:12px; font-weight:700; padding:1px 6px; border-radius:4px; }
   .pill-ok { background:#ECFDF5; color:#059669; } .pill-no { background:#FFF7ED; color:#EA580C; }
   /* Детализация с колонками бюджета недели: 12 колонок — без переносов в ячейках, до 1700px карточки друг под другом. */
@@ -1925,6 +1926,7 @@ function renderCliDetails(cw, pcw) {
       var pAlla = pPr.filter(isAlla), pMkt = pPr.filter(function(p){ return !isAlla(p); });
       alla.forEach(function(p){ h+=projRow(p); });
       h+=totalRow('Итого', alla, subC(c, alla), pAlla.length ? subC(pc, pAlla) : null);
+      h+='<tr class="pt-gap"><td colspan="99"></td></tr>'; // отступ после итога Аллы (Дарья 23.12.2026)
       mkt.forEach(function(p){ h+=projRow(p); });
       h+=totalRow('Итого', mkt, subC(c, mkt), pMkt.length ? subC(pc, pMkt) : null);
     } else {
