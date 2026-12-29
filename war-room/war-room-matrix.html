@@ -123,6 +123,17 @@
   .stat-val.stat-up { color: #059669; }
   .stat-val.stat-down { color: #DC2626; }
   .stat-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  /* 29.12.2026 Дарья: данные SMM из Битрикс24 отдельно → карточка на две колонки со списком публикаций */
+  .social-card.wide { grid-column: span 2; min-width: 0; }
+  .sm-wrap { overflow-x: auto; }
+  .sm-posts { width: 100%; border-collapse: collapse; font-size: 12px; color: #475569; }
+  .sm-posts th { font-size: 11px; font-weight: 600; color: #94A3B8; text-align: right; padding: 0 6px 5px; white-space: nowrap; }
+  .sm-posts td { text-align: right; padding: 5px 6px; border-top: 1px solid #F8FAFC; vertical-align: top; white-space: nowrap; }
+  .sm-posts th:nth-child(-n+2), .sm-posts td:nth-child(-n+2) { text-align: left; }
+  .sm-posts td:nth-child(2) { white-space: normal; color: #334155; }
+  .sm-posts td:first-child { color: #94A3B8; padding-left: 0; }
+  .sm-posts tr.sum td { font-weight: 700; color: #0F172A; border-top: 1px solid #E2E8F0; text-align: right; white-space: nowrap; }
+  .sm-posts tr.sum td:first-child { text-align: left; }
   .stat-badge.up { background: #ECFDF5; color: #059669; }
   .stat-badge.down { background: #FEF2F2; color: #DC2626; }
 
@@ -225,6 +236,7 @@
     /* Соцсети */
     .social-row { grid-template-columns: 1fr; gap: 10px; }
     .social-card { padding: 14px 12px; }
+    .social-card.wide { grid-column: auto; }
 
     /* Задачи */
     .tasks-section { margin-bottom: 16px; }
@@ -698,10 +710,21 @@ function statVal(v) {
 function renderSocial(w) {
   var h = '<div class="section-head">Соцсети и закуп</div><div class="social-row">';
   w.social.forEach(function(sc) {
-    h += '<div class="social-card"><div class="social-header"><span class="social-name">' + esc(sc.name) + '</span><span class="social-platform">' + esc(sc.platform) + '</span></div>';
-    sc.stats.forEach(function(st) {
-      h += '<div class="social-stat"><span class="stat-label">' + esc(st.label) + '</span>' + statVal(st.value) + '</div>';
-    });
+    // 29.12.2026 Дарья: SMM из Битрикс24 отдельно. Если у карточки есть posts — таблица публикаций с итогом
+    // (как в отчёте Битрикс24) на две колонки вместо строк stats; stats остаются для резервной страницы.
+    var posts = (sc.posts && sc.posts.length) ? sc.posts : null;
+    h += '<div class="social-card' + (posts ? ' wide' : '') + '"><div class="social-header"><span class="social-name">' + esc(sc.name) + '</span><span class="social-platform">' + esc(sc.platform) + '</span></div>';
+    if (posts) {
+      var tv = 0, tl = 0, tc = 0;
+      h += '<div class="sm-wrap"><table class="sm-posts"><tr><th>Дата</th><th>Публикация</th><th>Просмотры</th><th>Лайки</th><th>Комментарии</th></tr>';
+      posts.forEach(function(p) { tv += p.views; tl += p.likes; tc += p.comments;
+        h += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.title) + '</td><td>' + fmt(p.views) + '</td><td>' + fmt(p.likes) + '</td><td>' + fmt(p.comments) + '</td></tr>'; });
+      h += '<tr class="sum"><td colspan="2">Итого: ' + posts.length + ' ' + (posts.length % 10 === 1 && posts.length % 100 !== 11 ? 'публикация' : (posts.length % 10 >= 2 && posts.length % 10 <= 4 && (posts.length % 100 < 12 || posts.length % 100 > 14) ? 'публикации' : 'публикаций')) + '</td><td>' + fmt(tv) + '</td><td>' + fmt(tl) + '</td><td>' + fmt(tc) + '</td></tr></table></div>';
+    } else {
+      sc.stats.forEach(function(st) {
+        h += '<div class="social-stat"><span class="stat-label">' + esc(st.label) + '</span>' + statVal(st.value) + '</div>';
+      });
+    }
     h += '</div>';
   });
   var t = weekTrends(w);
