@@ -751,6 +751,7 @@ var CLIENTS = {
   // 550 лидов / 47 675 ₽ / 20 вышедших, плана и Q нет. У Урбана и МСК ОБ в таблице план 0 → plan:0, у строк Аллы 0 → null.
   // Вышедшие (K) дозаполнены 29.12.2026 вечером (Дарья: «там внесли все»): Даниил 3, Диана 52 (из них строки Аллы 9); convCollecting снят.
   // АРСТ Логистика: 9 вышедших при 7 лидах недели, так в таблице. Пятёрочка ЧЛБ ОПИ без лидов → ad:null.
+  // 29.12.2026 Дарья: Сбер Логистика, Вкусвилл, Нойтэк, Ламода, АРСТ Логистика это проекты Кирилла → своя группа (KIRILL в коде).
   // ВК, Юла, Директ по отчёту доп. каналов («План декабрь», колонка L): Директ ОПИ 20 / 14 357,91, ДРС 50 / 35 894,79,
   // Юла 1 + 1, расход 0 (в отчёте в расходе Юлы у Дианы стоит 1, это число лидов), ВК 0. Сообщение Дарьи за 21–29.12
   // (Директ 80 / 56 430,53 ₽, вышедшие 0; Юла 1 + 1; ВК 0) → хвост 28–29.12 Директ 10 / 6 177,83 ₽ только в алерте,
@@ -1639,10 +1640,22 @@ function cliRows(c) {
 // Конверсия клиента = вышедшие ÷ лиды по проектам, где «Вышедшие» внесены (метод Маруси, 28.10.2026).
 // Простое среднее процентов раздували маленькие проекты (ЛЕНТА ЧЛБ 4 из 16, Гравис 1 из 6).
 // Прочерки в расчёт не берём; вышедшие вне проектов недели (Москва, СПб из табеля Дани) — тоже.
-// Клиент без строк проектов Аллы («(Алла)» в названии); если таких строк нет, возвращается тот же объект.
+// 29.12.2026 Дарья: «это проекты Кирилла. Как и Аллы выносим их отдельно и считаем отдельную конверсию».
+// В таблице Авито у них нет пометки, поэтому список по названиям (только у Дианы).
+var KIRILL = ['Сбер Логистика', 'Вкусвилл', 'Нойтэк', 'Ламода', 'АРСТ Логистика'];
+function isAllaP(p) { return /\(Алла\)/.test(p.n); }
+function isKirillP(p, c) { return (!c || c.name === 'Диана') && KIRILL.indexOf(p.n) >= 0; }
+// Названия групп, которые есть у клиента: для подписи «без проектов Аллы и Кирилла».
+function otherGroups(c) {
+  var g = [], ps = (c && c.projects) || [];
+  if (ps.some(isAllaP)) g.push('Аллы');
+  if (ps.some(function(p){ return isKirillP(p, c); })) g.push('Кирилла');
+  return g;
+}
+// Клиент без строк проектов Аллы и Кирилла (только отдел маркетинга); если таких строк нет, возвращается тот же объект.
 function noAlla(c) {
   if (!c || !c.projects) return c;
-  var l = c.projects.filter(function(p){ return !/\(Алла\)/.test(p.n); });
+  var l = c.projects.filter(function(p){ return !isAllaP(p) && !isKirillP(p, c); });
   if (l.length === c.projects.length) return c;
   var o = {}; for (var k in c) o[k] = c[k]; o.projects = l; o.adapted = null;
   return o;
@@ -1798,6 +1811,7 @@ function renderCliKPI(cw, pcw, w, pw) {
   cw.forEach(function(c,i){
     // 23.12.2026 Дарья: «выносим в верхний блок конверсию Дианы именно без Аллы»: в шапке конверсия клиента без строк
     // «(Алла)», сравнение с той же частью прошлой недели. Матрица и детализация считают как раньше.
+    // 29.12.2026: «как и Аллы» → в шапке и без проектов Кирилла (KIRILL), подпись «без проектов Аллы и Кирилла».
     var ca = noAlla(c), pca = pcw && pcw[i] ? noAlla(pcw[i]) : null;
     var ct=cliTotals(ca), pc = pca ? cliTotals(pca) : null;
     // convCollecting — Дарья помечает клиента недели «идёт сбор информации»: сравнение конверсии в шапке не показываем.
@@ -1807,7 +1821,7 @@ function renderCliKPI(cw, pcw, w, pw) {
       '<span style="font-size:13px;color:#64748B;font-weight:600">'+esc(c.name)+'</span>'+
       '<span style="font-size:24px;font-weight:800" class="'+convClass(ct.conv)+'">'+(ct.conv==null?'—':dec1(ct.conv)+'%')+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;gap:8px">'+
-      '<span style="font-size:11px;color:#CBD5E1">'+(caRows ? fmt(caRows.ad)+(caRows.ad%10===1 && caRows.ad%100!==11 ? ' вышедший' : ' вышедших')+' · без проектов Аллы' : adLabel(c))+'</span>'+
+      '<span style="font-size:11px;color:#CBD5E1">'+(caRows ? fmt(caRows.ad)+(caRows.ad%10===1 && caRows.ad%100!==11 ? ' вышедший' : ' вышедших')+' · без проектов '+otherGroups(c).join(' и ') : adLabel(c))+'</span>'+
       (d!=null?'<span class="kpi-delta '+(d>0.05?'up':'neutral')+'" style="margin-top:0;font-size:12px'+(d<-0.05?';color:#F59E0B':'')+'">'+
         (d>0.05?'↑':d<-0.05?'↓':'→')+' '+dec1(pc.conv)+'% → '+dec1(ct.conv)+'% ('+(Math.abs(d)<0.05?'0,0':(d>0?'+':'')+dec1(d))+' п.п.)</span>'
         : (c.convCollecting ? '<span class="kpi-delta neutral" style="margin-top:0;font-size:12px">идёт сбор информации</span>'
@@ -1983,8 +1997,10 @@ function renderCliDetails(cw, pcw) {
     // ниже проекты отдела маркетинга и их итог. Конверсия и стоимость вышедшего в итогах — по своим строкам (метод Маруси).
     // Шапка и матрица по-прежнему считают клиента целиком. Без строк Аллы блок как раньше: одна строка «Итого».
     // 23.12.2026 Дарья: «Алла и отдел маркетинга в Итого не надо отдельно писать» → обе строки итога подписаны просто «Итого».
-    var isAlla = function(p){ return /\(Алла\)/.test(p.n); };
-    var alla = c.projects.filter(isAlla), mkt = c.projects.filter(function(p){ return !isAlla(p); });
+    // 29.12.2026 Дарья: проекты Кирилла так же, как Аллы: своя группа под Аллой, свой итог, к названию «(Кирилл)».
+    var isAlla = isAllaP, isKir = function(p){ return isKirillP(p, c); };
+    var isMkt = function(p){ return !isAlla(p) && !isKir(p); };
+    var alla = c.projects.filter(isAlla), kir = c.projects.filter(isKir), mkt = c.projects.filter(isMkt);
     var subC = function(cl, list){ return { projects:list, tools:cl.tools, adapted:null, convDone:cl.convDone }; };
     var pPr = (pc && pc.projects) ? pc.projects : [];
     var projRow = function(p){
@@ -1992,7 +2008,7 @@ function renderCliDetails(cw, pcw) {
       // Проект без плана в таблице Авито (plan:null, новые строки Аллы 07–13.12): в «%» пишем «без плана», в сумму плана не входит.
       var hasPl = p.plan != null && p.plan > 0;
       var pctPlan=hasPl?Math.round(p.fact/p.plan*100):null;
-      return '<tr><td>'+esc(p.n)+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
+      return '<tr><td>'+esc(p.n + (isKir(p) ? ' (Кирилл)' : ''))+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
          '<td>'+(hasPl?'<span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span>':'<span class="conv-zero">без плана</span>')+'</td>'+
          '<td>'+(p.fact?fmt(Math.round(p.spend/p.fact))+' ₽':'<span class="conv-zero">—</span>')+'</td><td>'+(p.ad==null?'<span class="conv-zero">—</span>':fmt(p.ad))+'</td>'+
          '<td>'+projConv(p.ad, p.fact)+'</td>'+
@@ -2022,11 +2038,14 @@ function renderCliDetails(cw, pcw) {
          '</td><td>'+(cost!=null?fmt(cost)+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
          (hasWb?budgetCells(lwb?sb:null, ssb):'')+(hasCp?cpCell(scp):'')+'</tr>';
     };
-    if (alla.length) {
-      var pAlla = pPr.filter(isAlla), pMkt = pPr.filter(function(p){ return !isAlla(p); });
-      alla.forEach(function(p){ h+=projRow(p); });
-      h+=totalRow('Итого', alla, subC(c, alla), pAlla.length ? subC(pc, pAlla) : null);
-      h+='<tr class="pt-gap"><td colspan="99"></td></tr>'; // отступ после итога Аллы (Дарья 23.12.2026)
+    if (alla.length || kir.length) {
+      var pMkt = pPr.filter(isMkt);
+      [[alla, pPr.filter(isAlla)], [kir, pPr.filter(isKir)]].forEach(function(g){
+        if (!g[0].length) return;
+        g[0].forEach(function(p){ h+=projRow(p); });
+        h+=totalRow('Итого', g[0], subC(c, g[0]), g[1].length ? subC(pc, g[1]) : null);
+        h+='<tr class="pt-gap"><td colspan="99"></td></tr>'; // отступ после итога группы (Дарья 23.12.2026)
+      });
       mkt.forEach(function(p){ h+=projRow(p); });
       h+=totalRow('Итого', mkt, subC(c, mkt), pMkt.length ? subC(pc, pMkt) : null);
     } else {
