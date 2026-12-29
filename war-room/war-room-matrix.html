@@ -2012,7 +2012,7 @@ function renderCliDetails(cw, pcw) {
       var hasPl = p.plan != null && p.plan > 0;
       var pctPlan=hasPl?Math.round(p.fact/p.plan*100):null;
       return '<tr><td>'+esc(p.n + (isKir(p) ? ' (Кирилл)' : (ALLA_EXTRA.indexOf(p.n) >= 0 ? ' (Алла)' : '')))+'</td><td>'+(hasPl?fmt(p.plan):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(p.fact)+'</td>'+
-         '<td>'+(hasPl?'<span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span>':'<span class="conv-zero">без плана</span>')+'</td>'+
+         '<td>'+(hasPl?'<span class="pill '+(pctPlan>=100?'pill-ok':'pill-no')+'">'+pctPlan+'%</span>':'<span class="conv-zero">—</span>')+'</td>'+ // 29.12.2026 Дарья: «без плана не пишем, просто прочерк»
          '<td>'+(p.fact?fmt(Math.round(p.spend/p.fact))+' ₽':'<span class="conv-zero">—</span>')+'</td><td>'+(p.ad==null?'<span class="conv-zero">—</span>':fmt(p.ad))+'</td>'+
          '<td>'+projConv(p.ad, p.fact)+'</td>'+
          '<td>'+(p.ad?fmt(Math.round(p.spend/p.ad))+' ₽':'<span class="conv-zero">—</span>')+'</td>'+
@@ -2031,7 +2031,7 @@ function renderCliDetails(cw, pcw) {
       // Если «Вышедшие» не заполнены ни по одному проекту, в итоге прочерк, а не ноль.
       var anyAd = list.some(function(p){ return p.ad != null; });
       return '<tr class="sum"><td>'+label+'</td><td>'+(sp?fmt(sp):'<span class="conv-zero">—</span>')+'</td><td>'+fmt(sf)+'</td>'+
-         '<td>'+(sp?Math.round(sf/sp*100)+'%':'<span class="conv-zero">без плана</span>')+'</td>'+
+         '<td>'+(sp?Math.round(sf/sp*100)+'%':'<span class="conv-zero">—</span>')+'</td>'+
          '<td>'+fmt(Math.round(ss/sf))+' ₽</td><td>'+(anyAd?fmt(sa):'<span class="conv-zero">—</span>')+'</td>'+
          '<td>'+(avg==null?'<span class="conv-zero">—</span>':
            '<span class="'+(avg>=25?'conv-hi':'conv-yellow')+'" style="font-weight:700">'+dec1(avg)+'%</span>')+
