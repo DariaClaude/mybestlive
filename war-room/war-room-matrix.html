@@ -761,6 +761,8 @@ var CLIENTS = {
   // бюджет Директа из таблицы (120 960 и 10 800 ₽). cp разнесён по плану Авито, наибольшие остатки.
   // 30.12.2026 Дарья: «по курьерам за эту неделю у Дани вышло 7 чел» → Курьеры ad 1 → 7 (в колонке K таблицы 1,
   // слово Дарьи важнее), вышедшие Даниила 3 → 9.
+  // 30.12.2026 Дарья: «На ленту Крд (у скалозуб) вышло - 2, На магнит у скалозуб - 1» → строки Скалозуб Екатерины
+  // (ОПИ): ЛЕНТА КРД ad 0 → 2, МАГНИТ КРД ad 0 → 1, вышедшие Даниила 9 → 12.
   "21–27 декабря": [
     { name:"Диана", scope:"ДРС — Авито, ВК, Юла, Директ (оперблок)", chBudget:{social:0,yula:0,direct:120960}, plan:1263, adapted:52,
       tools:{ avito:{leads:2188,spend:172762}, direct:{leads:50,spend:35895,ad:0}, social:{leads:0,spend:0}, yula:{leads:1,spend:0} },
@@ -787,15 +789,15 @@ var CLIENTS = {
         {n:"Ламода",plan:0,fact:36,spend:3167,ad:2,wb:20000,cp:{vk:0,yu:0,di:0}},
         {n:"АРСТ Логистика",plan:0,fact:7,spend:818,ad:9,wb:15000,cp:{vk:0,yu:0,di:0}}
       ] },
-    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:0,yula:0,direct:10800}, plan:577, adapted:9,
+    { name:"Даниил", scope:"ОПИ — Авито, ВК, Юла, Директ", chBudget:{social:0,yula:0,direct:10800}, plan:577, adapted:12,
       tools:{ avito:{leads:586,spend:51918}, direct:{leads:20,spend:14358,ad:0}, social:{leads:0,spend:0}, yula:{leads:1,spend:0} },
       projects:[
         {n:"ЛЕНТА КЗН",plan:43,fact:43,spend:3566,ad:1,wb:30000,cp:{vk:0,yu:0,di:2}},
         {n:"ЛЕНТА ЧЛБ",plan:24,fact:24,spend:1838,ad:0,wb:20000,cp:{vk:0,yu:0,di:1}},
         {n:"Курьеры",plan:300,fact:338,spend:31489,ad:7,wb:75000,cp:{vk:0,yu:0,di:16}},
         {n:"Инвентаризация",plan:7,fact:7,spend:4422,ad:0,wb:50000,cp:{vk:0,yu:0,di:0}},
-        {n:"МАГНИТ КРД",plan:13,fact:13,spend:634,ad:0,wb:32500,cp:{vk:0,yu:0,di:1}},
-        {n:"ЛЕНТА КРД",plan:80,fact:81,spend:4092,ad:0,wb:17500,cp:{vk:0,yu:0,di:4}},
+        {n:"МАГНИТ КРД",plan:13,fact:13,spend:634,ad:1,wb:32500,cp:{vk:0,yu:0,di:1}},
+        {n:"ЛЕНТА КРД",plan:80,fact:81,spend:4092,ad:2,wb:17500,cp:{vk:0,yu:0,di:4}},
         {n:"Пятёрочка ЧЛБ",plan:30,fact:0,spend:0,ad:null,wb:7000,cp:{vk:0,yu:0,di:2}},
         {n:"Пирелли",plan:80,fact:80,spend:5877,ad:1,wb:30000,cp:{vk:0,yu:0,di:4}}
       ] } ],
